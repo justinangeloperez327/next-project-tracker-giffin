@@ -26,6 +26,8 @@ jobs:
           --health-retries 5
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/giffin
+      # The end-to-end suite covers sign-in, register and account isolation.
+      AUTH_ENABLED: "true"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6

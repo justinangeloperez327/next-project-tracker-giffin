@@ -11,6 +11,7 @@ import {
   verifyPassword,
   requireUser,
   digest,
+  isAuthEnabled,
 } from "@/lib/auth";
 export type FormState = { error?: string; success?: string };
 const credentials = z.object({
@@ -22,6 +23,7 @@ export async function authenticate(
   _previous: FormState,
   form: FormData,
 ): Promise<FormState> {
+  if (!isAuthEnabled()) redirect("/dashboard");
   const parsed = credentials.safeParse({
     email: String(form.get("email")).trim().toLowerCase(),
     password: form.get("password"),
@@ -77,6 +79,7 @@ export async function authenticate(
   redirect("/dashboard");
 }
 export async function logout() {
+  if (!isAuthEnabled()) redirect("/dashboard");
   const cookieStore = await cookies();
   const token = cookieStore.get("giffin_session")?.value;
   if (token)
