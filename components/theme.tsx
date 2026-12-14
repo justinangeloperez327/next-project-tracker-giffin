@@ -1,7 +1,7 @@
 "use client";
 import { ThemeProvider, useTheme } from "next-themes";
 import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { Button } from "./ui/button";
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -18,17 +18,43 @@ export function ThemeToggle() {
   return (
     <Button
       variant="ghost"
+      size="icon"
       type="button"
-      className="w-11 px-0 shrink-0"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Toggle color theme"
       title={dark ? "Use light mode" : "Use dark mode"}
     >
       {dark ? (
-        <Sun size={17} aria-hidden="true" />
+        <Sun size={16} aria-hidden="true" />
       ) : (
-        <Moon size={17} aria-hidden="true" />
+        <Moon size={16} aria-hidden="true" />
       )}
     </Button>
+  );
+}
+const themeOptions = [
+  { value: "light", label: "Light", icon: Sun },
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "system", label: "System", icon: Monitor },
+] as const;
+export function ThemeSelect() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  return (
+    <div role="radiogroup" aria-label="Color theme" className="segmented">
+      {themeOptions.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={mounted && theme === value}
+          onClick={() => setTheme(value)}
+        >
+          <Icon size={14} aria-hidden="true" />
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }

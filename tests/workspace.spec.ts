@@ -64,7 +64,7 @@ test("register, create and filter project, update profile, logout, login and iso
   await page.getByRole("button", { name: "Create project" }).click();
   await expect(page.getByRole("status")).toHaveText("Project created.");
   await expect(
-    page.getByRole("cell", { name: "Abu Dhabi Shelter", exact: true }),
+    page.getByRole("link", { name: "Abu Dhabi Shelter", exact: true }),
   ).toBeVisible();
   await test
     .info()
@@ -105,7 +105,7 @@ test("register, create and filter project, update profile, logout, login and iso
   await expect(other).toHaveURL(/dashboard/);
   await other.goto("/projects");
   await expect(
-    other.getByRole("cell", { name: "Abu Dhabi Shelter" }),
+    other.getByRole("link", { name: "Abu Dhabi Shelter", exact: true }),
   ).toHaveCount(0);
   await context.close();
 });

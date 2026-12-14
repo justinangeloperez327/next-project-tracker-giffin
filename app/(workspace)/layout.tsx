@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { requireUser, isAuthEnabled } from "@/lib/auth";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { ThemeToggle } from "@/components/theme";
@@ -11,53 +12,68 @@ export default async function WorkspaceLayout({
   children: React.ReactNode;
 }) {
   const user = await requireUser();
+  const initials =
+    user.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "G";
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[208px_minmax(0,1fr)]">
-      <aside className="workspace-sidebar border-b md:border-b-0 md:border-r px-3 py-3 md:sticky md:top-0 md:h-screen md:flex md:flex-col">
+    <div className="min-h-screen md:grid md:grid-cols-[232px_minmax(0,1fr)] md:bg-[linear-gradient(to_right,var(--sidebar)_231px,var(--border)_231px,var(--border)_232px,transparent_232px)]">
+      <aside className="workspace-sidebar sticky top-0 z-30 flex items-center justify-between gap-3 border-b px-4 py-2.5 md:h-screen md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r md:px-3 md:py-5">
         <Link
           href="/dashboard"
-          className="flex items-center gap-3 px-3 py-4 mb-2 md:mb-8"
+          className="flex items-center gap-2.5 rounded-lg px-1 md:px-2 md:mb-6"
         >
           <span
             aria-hidden="true"
-            className="grid h-8 w-8 place-items-center border border-primary/30 rounded bg-[var(--surface)] text-primary text-sm font-semibold"
+            className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground text-sm font-semibold"
           >
             G
           </span>
-          <span>
-            <strong className="block text-sm tracking-[.08em] font-semibold">
+          <span className="leading-tight">
+            <strong className="block text-[13.5px] font-semibold tracking-[.06em]">
               GIFFIN
             </strong>
-            <span className="block text-[11px] muted mt-0.5">
-              Project tracker
-            </span>
+            <span className="block text-xs muted">Project tracker</span>
           </span>
         </Link>
         <WorkspaceNav />
-        <div className="hidden md:block mt-auto border-t px-3 pt-5 pb-2">
-          <p className="text-xs font-medium">GIFFIN workspace</p>
-          <p className="text-[11px] muted mt-1">Projects &amp; site progress</p>
-        </div>
-      </aside>
-      <div className="min-w-0">
-        <header className="flex items-center justify-between gap-3 border-b px-5 md:px-9 py-3 bg-[var(--surface)]">
-          <span className="text-xs muted">Project workspace</span>
-          <div className="flex items-center gap-2">
-            <span className="hidden sm:block text-xs muted mr-3 max-w-48 truncate">
+        <div className="flex items-center gap-1 md:mt-auto md:gap-2 md:border-t md:pt-4 md:px-1">
+          <span
+            aria-hidden="true"
+            className="hidden md:grid h-8 w-8 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold text-secondary"
+          >
+            {initials}
+          </span>
+          <span className="hidden md:block min-w-0 flex-1">
+            <span className="block truncate text-[13px] font-medium">
               {user.name}
             </span>
-            <ThemeToggle />
-            {isAuthEnabled() && (
-              <form action={logout}>
-                <Button variant="ghost">Sign out</Button>
-              </form>
-            )}
-          </div>
-        </header>
-        <main id="main" className="p-5 md:px-9 md:py-8 max-w-[1400px] mx-auto">
-          {children}
-        </main>
-      </div>
+            <span className="block truncate text-xs muted">Workspace</span>
+          </span>
+          <ThemeToggle />
+          {isAuthEnabled() && (
+            <form action={logout}>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <LogOut size={16} aria-hidden="true" />
+              </Button>
+            </form>
+          )}
+        </div>
+      </aside>
+      <main
+        id="main"
+        className="min-w-0 w-full max-w-[1200px] mx-auto px-4 pt-6 pb-28 sm:px-6 md:px-10 md:pt-10 md:pb-12"
+      >
+        {children}
+      </main>
     </div>
   );
 }
