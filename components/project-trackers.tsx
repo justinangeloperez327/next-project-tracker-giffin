@@ -4,13 +4,18 @@ import {
   saveSubstationTracker,
   saveBusShelterTracker,
 } from "@/app/tracker-actions";
-import {
-  dateFields,
-  type SubstationTracker,
-  type BusShelterTracker,
+import type {
+  SubstationTracker,
+  BusShelterTracker,
 } from "@/lib/tracker-types";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
+import {
+  DateFieldsGrid,
+  DateProgress,
+  FormMessages,
+  RemarksField,
+} from "./tracker-card";
 export function SubstationItemForm({
   projectId,
   tracker,
@@ -21,63 +26,35 @@ export function SubstationItemForm({
   const [state, action, pending] = useActionState(saveSubstationTracker, {});
   const [values, setValues] = useState(tracker);
   return (
-    <form action={action} className="panel p-5">
+    <form action={action} className="panel">
       <input type="hidden" name="projectId" value={projectId} />
       <input type="hidden" name="item" value={tracker.item} />
-      <fieldset disabled={pending}>
-        <legend className="text-base font-medium tracking-tight mb-5">
+      <fieldset disabled={pending} className="relative">
+        <legend className="float-left w-full px-5 pt-5 pr-36 text-[15px] font-semibold tracking-tight md:px-6">
           {tracker.item}
         </legend>
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {dateFields.map(([name, label]) => (
-            <label key={name}>
-              {label}
-              <Input
-                name={name}
-                type="date"
-                min="1900-01-01"
-                max="9999-12-31"
-                value={values[name] ?? ""}
-                onChange={(event) =>
-                  setValues((previous) => ({
-                    ...previous,
-                    [name]: event.target.value,
-                  }))
-                }
-              />
-            </label>
-          ))}
+        <div className="absolute right-5 top-5 md:right-6">
+          <DateProgress values={values} />
         </div>
-        <label className="mt-4">
-          Remarks
-          <textarea
-            name="remarks"
-            maxLength={4000}
-            rows={3}
-            value={values.remarks}
-            onChange={(event) =>
-              setValues((previous) => ({
-                ...previous,
-                remarks: event.target.value,
-              }))
+        <div className="clear-both px-5 pt-4 pb-5 md:px-6">
+          <DateFieldsGrid
+            values={values}
+            onChange={(name, value) =>
+              setValues((previous) => ({ ...previous, [name]: value }))
             }
-            className="w-full rounded border bg-[var(--surface)] p-3 text-sm focus-visible:outline-primary"
           />
-        </label>
-        <div className="flex flex-wrap items-center gap-4 mt-4">
-          <Button>
+          <RemarksField
+            value={values.remarks}
+            onChange={(remarks) =>
+              setValues((previous) => ({ ...previous, remarks }))
+            }
+          />
+        </div>
+        <div className="flex flex-wrap items-center gap-4 border-t bg-surface-subtle px-5 py-3 md:px-6 rounded-b-xl">
+          <Button size="sm">
             {pending ? "Saving…" : `Save ${tracker.item.toLowerCase()}`}
           </Button>
-          {state.error && (
-            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-              {state.error}
-            </p>
-          )}
-          {state.success && (
-            <p role="status" className="text-sm">
-              {state.success}
-            </p>
-          )}
+          <FormMessages state={state} />
         </div>
       </fieldset>
     </form>
@@ -99,48 +76,60 @@ export function BusShelterForm({
   const installed = tracker?.installed ?? 0;
   const progress = total ? Math.round((installed / total) * 100) : 0;
   return (
-    <section className="panel p-5 max-w-3xl">
-      <h2>Bus shelter installation</h2>
-      <p className="muted mt-2 mb-6">
-        Update the total number of shelters and the number installed.
-      </p>
-      {tracker ? (
-        <>
-          <div className="grid grid-cols-3 gap-3 mb-5">
-            {[
-              ["Total", total],
-              ["Installed", installed],
-              ["Remaining", total - installed],
-            ].map(([label, count]) => (
-              <div key={label} className="border-l-2 border-primary pl-3">
-                <p className="text-xs muted">{label}</p>
-                <p className="text-2xl data mt-2">{count}</p>
-              </div>
-            ))}
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Shelters installed"
-            aria-valuenow={installed}
-            aria-valuemin={0}
-            aria-valuemax={total || 1}
-            aria-valuetext={`${installed} of ${total} shelters installed`}
-            className="h-2 bg-muted"
-          >
-            <div className="h-2 bg-primary" style={{ width: `${progress}%` }} />
-          </div>
-          <p className="muted text-xs mt-2 mb-7">
-            {progress}% installed · Saved counts
+    <section className="panel max-w-3xl">
+      <div className="px-5 pt-5 md:px-6 md:pt-6">
+        <h2>Bus shelter installation</h2>
+        <p className="muted text-[13px] mt-0.5">
+          Update the total number of shelters and the number installed.
+        </p>
+      </div>
+      <div className="px-5 py-5 md:px-6">
+        {tracker ? (
+          <>
+            <div className="grid grid-cols-3 gap-3">
+              {[
+                ["Total", total],
+                ["Installed", installed],
+                ["Remaining", total - installed],
+              ].map(([label, count]) => (
+                <div
+                  key={label}
+                  className="rounded-lg border bg-surface-subtle px-4 py-3"
+                >
+                  <p className="text-xs font-medium muted">{label}</p>
+                  <p className="text-xl font-semibold tabular-nums mt-1">
+                    {count}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <div className="flex items-center justify-between text-[13px] mt-5 mb-2">
+              <span className="font-medium">Installation progress</span>
+              <span className="muted tabular-nums">{progress}%</span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Shelters installed"
+              aria-valuenow={installed}
+              aria-valuemin={0}
+              aria-valuemax={total || 1}
+              aria-valuetext={`${installed} of ${total} shelters installed`}
+              className="bar h-2"
+            >
+              <div style={{ width: `${progress}%` }} />
+            </div>
+          </>
+        ) : (
+          <p className="muted rounded-lg border border-dashed px-4 py-6 text-center text-sm">
+            No shelter counts recorded yet.
           </p>
-        </>
-      ) : (
-        <p className="muted mb-6">No shelter counts recorded yet.</p>
-      )}
+        )}
+      </div>
       <form action={action}>
         <input type="hidden" name="projectId" value={projectId} />
         <fieldset disabled={pending}>
           <legend className="sr-only">Shelter counts</legend>
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-4 border-t px-5 py-5 md:px-6">
             <label>
               Total shelters
               <Input
@@ -168,23 +157,13 @@ export function BusShelterForm({
               />
             </label>
           </div>
-          <Button className="mt-5">
-            {pending ? "Saving…" : "Save shelter counts"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-4 border-t bg-surface-subtle px-5 py-3 md:px-6 rounded-b-xl">
+            <Button size="sm">
+              {pending ? "Saving…" : "Save shelter counts"}
+            </Button>
+            <FormMessages state={state} />
+          </div>
         </fieldset>
-        {state.error && (
-          <p
-            role="alert"
-            className="mt-4 text-sm text-red-700 dark:text-red-300"
-          >
-            {state.error}
-          </p>
-        )}
-        {state.success && (
-          <p role="status" className="mt-4 text-sm">
-            {state.success}
-          </p>
-        )}
       </form>
     </section>
   );

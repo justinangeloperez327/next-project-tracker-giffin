@@ -20,8 +20,11 @@ export function WorkspaceNav() {
   return (
     <nav
       aria-label="Workspace navigation"
-      className="flex gap-1 overflow-x-auto md:flex-col md:overflow-visible"
+      className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t bg-[var(--sidebar)] px-2 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:static md:flex md:flex-col md:gap-0.5 md:border-t-0 md:bg-transparent md:p-0"
     >
+      <p className="hidden md:block px-2.5 pb-2 text-[11px] font-medium uppercase tracking-[.06em] muted">
+        Workspace
+      </p>
       {links.map(({ href, name, icon: Icon }) => (
         <Link
           key={href}
@@ -31,7 +34,7 @@ export function WorkspaceNav() {
           }
           className="nav-link"
         >
-          <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+          <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
           {name}
         </Link>
       ))}
