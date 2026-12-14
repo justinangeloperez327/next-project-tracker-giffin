@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireUser, isAuthEnabled } from "@/lib/auth";
 import { WorkspaceNav } from "@/components/workspace-nav";
 import { ThemeToggle } from "@/components/theme";
 import { logout } from "@/app/actions";
@@ -47,9 +47,11 @@ export default async function WorkspaceLayout({
               {user.name}
             </span>
             <ThemeToggle />
-            <form action={logout}>
-              <Button variant="ghost">Sign out</Button>
-            </form>
+            {isAuthEnabled() && (
+              <form action={logout}>
+                <Button variant="ghost">Sign out</Button>
+              </form>
+            )}
           </div>
         </header>
         <main id="main" className="p-5 md:px-9 md:py-8 max-w-[1400px] mx-auto">

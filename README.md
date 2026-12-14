@@ -4,13 +4,19 @@ Next.js App Router, TypeScript, Tailwind CSS v4, shadcn/ui source components, Pr
 
 ## Features
 
-- Login/register homepage, About and Contact.
-- Protected dashboard, searchable project register, categories, settings and profile.
+- Login/register homepage, About and Contact (sign-in is currently switched off, see below).
+- Dashboard, searchable project register, categories, settings and profile.
 - Project columns: SO No, JO No, Project Name, Client, Contract Price (AED), Category.
 - Substation: any number of named door types per project, plus Grating beam support and Grating panel trackers. Each has optional site measurement, drawing issued, delivery and installation dates, and remarks. Add or rename door types; names are unique per project, ignoring case and surrounding spaces.
 - Bus Shelters: total and installed counts, remaining quantity and installation percentage. Installed counts cannot exceed the total.
 - Guardrail and Handrail trackers are deferred.
 - Persistent light/dark mode. Each account currently owns its own projects; team sharing and administrator roles are future work.
+
+## Sign-in switch
+
+Sign-in is **off** by default. The homepage redirects to `/dashboard`, the Sign out button is hidden, and every request uses one shared local account (`local@giffin.invalid`, created automatically on first visit with a random, unusable password). Anyone who can reach the app can see and edit all of that account's projects, so only run it this way somewhere private.
+
+To turn accounts back on, set `AUTH_ENABLED=true` (locally in `.env.local`, or as a Vercel environment variable) and restart or redeploy. The login/register screens, sessions and per-account isolation come back unchanged. Projects created while sign-in was off stay with the local account. CI sets `AUTH_ENABLED=true` so the end-to-end suite keeps covering the sign-in flow.
 
 ## Vercel + Prisma Postgres (manual deployment)
 
@@ -19,7 +25,7 @@ Next.js App Router, TypeScript, Tailwind CSS v4, shadcn/ui source components, Pr
 3. For production traffic, obtain the pooled TCP URL from Prisma Console and add it as `DATABASE_URL_POOLED`. The app prefers that value and falls back to `DATABASE_URL`; Prisma migrations use the direct `DATABASE_URL`.
 4. Manually deploy with Node.js 24. `vercel.json` disables Git-triggered deployments and sets the build command to `npm run vercel-build`. That command applies committed migrations, generates Prisma Client and builds Next.js. No local development setup is required for deployment.
 
-No database has been provisioned or connected by this repository change. Database credentials belong in Vercel environment variables, never in Git. No default account is created; register from the homepage.
+No database has been provisioned or connected by this repository change. Database credentials belong in Vercel environment variables, never in Git. While sign-in is off, a shared local account is created on first visit; with `AUTH_ENABLED=true`, register from the homepage.
 
 Reference: [Prisma Postgres on Vercel](https://www.prisma.io/docs/guides/postgres/vercel).
 

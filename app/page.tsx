@@ -1,7 +1,12 @@
 import { PublicHeader } from "@/components/public-header";
 import { AuthForm } from "@/components/auth-form";
 import { Check } from "lucide-react";
+import { redirect } from "next/navigation";
+import { isAuthEnabled } from "@/lib/auth-mode";
+export const dynamic = "force-dynamic";
 export default function Home() {
+  // Sign-in is switched off: open the workspace directly.
+  if (!isAuthEnabled()) redirect("/dashboard");
   return (
     <>
       <PublicHeader />
